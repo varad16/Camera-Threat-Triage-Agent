@@ -44,15 +44,19 @@ class SyntheticSource(CameraSource):
     async def frames(self) -> AsyncIterator[Frame]:
         rng = np.random.default_rng(self.seed)
         for i in range(self.n_frames):
-            img = (rng.standard_normal((self.height, self.width, 3)) * 10 + 60).clip(0, 255).astype(np.uint8)
+            img = (
+                (rng.standard_normal((self.height, self.width, 3)) * 10 + 60)
+                .clip(0, 255)
+                .astype(np.uint8)
+            )
             if self.anomaly_at_frame is not None and i >= self.anomaly_at_frame:
                 # Inject a bright rectangle
                 ys = self.height // 4
                 xs = self.width // 4
-                img[ys : ys + self.height // 3,
-                    xs : xs + self.width // 3, :] = int(255 * self.intensity)
-            yield Frame(camera_id=self.camera_id, frame_id=i, image=img,
-                        timestamp=time.time())
+                img[ys : ys + self.height // 3, xs : xs + self.width // 3, :] = int(
+                    255 * self.intensity
+                )
+            yield Frame(camera_id=self.camera_id, frame_id=i, image=img, timestamp=time.time())
             await asyncio.sleep(1.0 / self.fps)
 
 
@@ -62,8 +66,9 @@ FrameHandler = Callable[[Frame], Awaitable[None]]
 class StreamManager:
     """Subscribes to N sources concurrently and dispatches frames to a handler."""
 
-    def __init__(self, sources: list[CameraSource], handler: FrameHandler,
-                 max_concurrent: int = 16):
+    def __init__(
+        self, sources: list[CameraSource], handler: FrameHandler, max_concurrent: int = 16
+    ):
         self.sources = sources
         self.handler = handler
         self.semaphore = asyncio.Semaphore(max_concurrent)

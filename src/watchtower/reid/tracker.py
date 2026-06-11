@@ -88,7 +88,7 @@ class DinoEmbedder:
         base = rng.standard_normal(EMBED_DIM).astype(np.float32)
         # Mix in a small amount of real pixel signal so same-person crops
         # from different angles can stay loosely close.
-        pix = (small.flatten().astype(np.float32) / 255.0 - 0.5)
+        pix = small.flatten().astype(np.float32) / 255.0 - 0.5
         base[: len(pix)] += 0.2 * pix
         return _l2_norm(base)
 
@@ -185,6 +185,7 @@ class ReIDTracker:
             return 0.0
         # majority-mapping each predicted id to the gt id it overlaps with most
         from collections import Counter, defaultdict
+
         cooc: dict[str, Counter] = defaultdict(Counter)
         for f, p in pred:
             for fg, g in gt:
@@ -205,8 +206,10 @@ class ReIDTracker:
     def _birth(self, det: Detection, emb: np.ndarray) -> str:
         tid = f"T-{uuid.uuid4().hex[:6]}"
         self.tracks[tid] = _Track(
-            track_id=tid, embedding=emb.copy(),
-            last_seen=det.timestamp, cameras_seen={det.camera_id},
+            track_id=tid,
+            embedding=emb.copy(),
+            last_seen=det.timestamp,
+            cameras_seen={det.camera_id},
         )
         det.track_id = tid
         return tid
@@ -221,7 +224,8 @@ class ReIDTracker:
 
     def _gc(self) -> None:
         now = time.time()
-        dead = [t for t, v in self.tracks.items()
-                if now - v.last_seen > self.config.max_age_seconds]
+        dead = [
+            t for t, v in self.tracks.items() if now - v.last_seen > self.config.max_age_seconds
+        ]
         for d in dead:
             del self.tracks[d]

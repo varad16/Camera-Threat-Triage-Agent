@@ -12,8 +12,17 @@ from watchtower.tools.registry import (
 )
 
 __all__ = [
-    "DEFAULT_TOOLS", "DispatcherConfig", "ToolDispatcher",
-    "AutoApprover", "DefaultDenyApprover", "HitlApprover",
-    "DispatchSecurity", "LockDoor", "NotifyOwner", "PullClip",
-    "Tool", "ToolError", "propose_actions",
+    "DEFAULT_TOOLS",
+    "DispatcherConfig",
+    "ToolDispatcher",
+    "AutoApprover",
+    "DefaultDenyApprover",
+    "HitlApprover",
+    "DispatchSecurity",
+    "LockDoor",
+    "NotifyOwner",
+    "PullClip",
+    "Tool",
+    "ToolError",
+    "propose_actions",
 ]

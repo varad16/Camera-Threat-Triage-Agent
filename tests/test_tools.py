@@ -27,14 +27,13 @@ def test_dispatcher_executes_low_stakes_tool():
 def test_dispatcher_rejects_low_confidence():
     d = ToolDispatcher()
     call = ToolCall("lock_door", {"zone": "z"}, status="proposed")
-    out = d.dispatch(call, verdict_confidence=0.4)   # below LockDoor min 0.75
+    out = d.dispatch(call, verdict_confidence=0.4)  # below LockDoor min 0.75
     assert out.status == "rejected"
 
 
 def test_dispatcher_hitl_approved():
     d = ToolDispatcher(approver=AutoApprover(approve=True))
-    call = ToolCall("dispatch_security", {"location": "z", "priority": "high"},
-                    status="proposed")
+    call = ToolCall("dispatch_security", {"location": "z", "priority": "high"}, status="proposed")
     out = d.dispatch(call, verdict_confidence=0.9)
     assert out.status == "executed"
 
@@ -61,8 +60,7 @@ def test_dispatcher_invalid_args_fails():
 
 
 def test_propose_actions_for_weapon():
-    v = SceneVerdict(label="weapon_visible", severity="critical",
-                     confidence=0.95, reason="x")
+    v = SceneVerdict(label="weapon_visible", severity="critical", confidence=0.95, reason="x")
     proposals = propose_actions(v, "cam-00")
     names = {p.name for p in proposals}
     assert "lock_door" in names

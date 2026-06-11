@@ -42,8 +42,12 @@ class DetectorConfig:
 class YoloWorldDetector:
     """Wraps a YOLO-World model with a deterministic stub fallback."""
 
-    def __init__(self, backend: str = "stub", model_id: str = "yolov8s-worldv2.pt",
-                 config: DetectorConfig | None = None):
+    def __init__(
+        self,
+        backend: str = "stub",
+        model_id: str = "yolov8s-worldv2.pt",
+        config: DetectorConfig | None = None,
+    ):
         self.backend = backend
         self.model_id = model_id
         self.config = config or DetectorConfig(classes=list(SUSPICIOUS_CLASSES.keys()))
@@ -132,15 +136,17 @@ class YoloWorldDetector:
                 conf = float(min(1.0, tile.mean() * 1.5))
                 label = self._stub_label(conf, bw / bh)
                 susp = SUSPICIOUS_CLASSES.get(label, 0.0) * conf
-                detections.append(Detection(
-                    label=label,
-                    confidence=conf,
-                    bbox=BoundingBox(bx, by, bx + bw, by + bh),
-                    camera_id=frame.camera_id,
-                    frame_id=frame.frame_id,
-                    timestamp=frame.timestamp,
-                    suspicion_score=susp,
-                ))
+                detections.append(
+                    Detection(
+                        label=label,
+                        confidence=conf,
+                        bbox=BoundingBox(bx, by, bx + bw, by + bh),
+                        camera_id=frame.camera_id,
+                        frame_id=frame.frame_id,
+                        timestamp=frame.timestamp,
+                        suspicion_score=susp,
+                    )
+                )
                 if len(detections) >= self.config.max_detections:
                     return detections
         return detections

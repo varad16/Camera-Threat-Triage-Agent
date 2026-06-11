@@ -29,8 +29,9 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 logger = logging.getLogger(__name__)
 
 
-def _synthetic_incidents(n: int, n_cameras: int, frames_per: int,
-                         seed: int = 0) -> list[tuple[Frame, bool, str]]:
+def _synthetic_incidents(
+    n: int, n_cameras: int, frames_per: int, seed: int = 0
+) -> list[tuple[Frame, bool, str]]:
     """Generate (frame, is_incident, identity) triples for benchmarking."""
     rng = np.random.default_rng(seed)
     out: list[tuple[Frame, bool, str]] = []
@@ -43,9 +44,15 @@ def _synthetic_incidents(n: int, n_cameras: int, frames_per: int,
             if is_incident:
                 ys, xs = 20, 30
                 img[ys : ys + 40, xs : xs + 40, :] = 240
-            out.append((Frame(camera_id=f"cam-{cam:02d}", frame_id=fid, image=img,
-                              timestamp=time.time()),
-                        is_incident, identity if is_incident else "background"))
+            out.append(
+                (
+                    Frame(
+                        camera_id=f"cam-{cam:02d}", frame_id=fid, image=img, timestamp=time.time()
+                    ),
+                    is_incident,
+                    identity if is_incident else "background",
+                )
+            )
             if len(out) >= n:
                 return out
     return out
@@ -62,8 +69,9 @@ def main(n_incidents: int, n_cameras: int, frames_per_cam: int, report: str) -> 
     tracker = ReIDTracker(embedder)
     reasoner = SceneReasoner(backend="stub")
     dispatcher = ToolDispatcher(approver=AutoApprover(approve=True))
-    supervisor = Supervisor(detector, reasoner, tracker, dispatcher,
-                            config=SupervisorConfig(suspicion_threshold=0.3))
+    supervisor = Supervisor(
+        detector, reasoner, tracker, dispatcher, config=SupervisorConfig(suspicion_threshold=0.3)
+    )
 
     samples = _synthetic_incidents(n_incidents, n_cameras, frames_per_cam)
 
@@ -120,9 +128,14 @@ def main(n_incidents: int, n_cameras: int, frames_per_cam: int, report: str) -> 
     with open(report, "w") as f:
         json.dump(out, f, indent=2)
 
-    logger.info("Frames: %d  |  VLM savings: %.1f%%  |  Recall: %.2f  |  IDF1: %.2f  |  p95: %.1fms",
-                len(samples), vlm_savings * 100, recall, idf1,
-                out["latency_ms"]["total"]["p95"])
+    logger.info(
+        "Frames: %d  |  VLM savings: %.1f%%  |  Recall: %.2f  |  IDF1: %.2f  |  p95: %.1fms",
+        len(samples),
+        vlm_savings * 100,
+        recall,
+        idf1,
+        out["latency_ms"]["total"]["p95"],
+    )
     click.echo(f"✓ Wrote {report}")
 
 

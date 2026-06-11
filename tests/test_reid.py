@@ -5,9 +5,13 @@ from watchtower.types import BoundingBox, Detection
 
 
 def _det(camera_id, frame_id, label="person", conf=0.9):
-    return Detection(label=label, confidence=conf,
-                     bbox=BoundingBox(0, 0, 32, 32),
-                     camera_id=camera_id, frame_id=frame_id)
+    return Detection(
+        label=label,
+        confidence=conf,
+        bbox=BoundingBox(0, 0, 32, 32),
+        camera_id=camera_id,
+        frame_id=frame_id,
+    )
 
 
 def test_embedder_output_shape():

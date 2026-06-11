@@ -5,10 +5,14 @@ from watchtower.vlm import LABELS, SceneReasoner
 
 
 def _det(label, conf=0.9, susp=0.5):
-    return Detection(label=label, confidence=conf,
-                     bbox=BoundingBox(0, 0, 32, 32),
-                     camera_id="cam-00", frame_id=0,
-                     suspicion_score=susp)
+    return Detection(
+        label=label,
+        confidence=conf,
+        bbox=BoundingBox(0, 0, 32, 32),
+        camera_id="cam-00",
+        frame_id=0,
+        suspicion_score=susp,
+    )
 
 
 def test_stub_reasoner_returns_valid_verdict():

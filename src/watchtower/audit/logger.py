@@ -94,28 +94,32 @@ class AuditLogger:
             triage_id = row.id
 
             for tc in result.tool_calls:
-                s.add(ToolCallRow(
-                    triage_event_id=triage_id,
-                    name=tc.name,
-                    status=tc.status,
-                    requires_hitl=tc.requires_hitl,
-                    args=json.dumps(tc.args),
-                    result=json.dumps(tc.result) if tc.result else None,
-                    timestamp=tc.timestamp,
-                ))
+                s.add(
+                    ToolCallRow(
+                        triage_event_id=triage_id,
+                        name=tc.name,
+                        status=tc.status,
+                        requires_hitl=tc.requires_hitl,
+                        args=json.dumps(tc.args),
+                        result=json.dumps(tc.result) if tc.result else None,
+                        timestamp=tc.timestamp,
+                    )
+                )
         return triage_id
 
     def log_tool_call(self, call: ToolCall, triage_event_id: int | None = None) -> None:
         with self.session() as s:
-            s.add(ToolCallRow(
-                triage_event_id=triage_event_id,
-                name=call.name,
-                status=call.status,
-                requires_hitl=call.requires_hitl,
-                args=json.dumps(call.args),
-                result=json.dumps(call.result) if call.result else None,
-                timestamp=call.timestamp,
-            ))
+            s.add(
+                ToolCallRow(
+                    triage_event_id=triage_event_id,
+                    name=call.name,
+                    status=call.status,
+                    requires_hitl=call.requires_hitl,
+                    args=json.dumps(call.args),
+                    result=json.dumps(call.result) if call.result else None,
+                    timestamp=call.timestamp,
+                )
+            )
 
     def count_events(self) -> int:
         with self.session() as s:

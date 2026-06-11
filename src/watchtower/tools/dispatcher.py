@@ -18,9 +18,12 @@ class DispatcherConfig:
 
 
 class ToolDispatcher:
-    def __init__(self, tools: list[Tool] | None = None,
-                 approver: HitlApprover | None = None,
-                 config: DispatcherConfig | None = None):
+    def __init__(
+        self,
+        tools: list[Tool] | None = None,
+        approver: HitlApprover | None = None,
+        config: DispatcherConfig | None = None,
+    ):
         self.tools = {t.name: t for t in (tools or DEFAULT_TOOLS)}
         self.approver = approver or AutoApprover(approve=True)
         self.config = config or DispatcherConfig()
@@ -34,8 +37,10 @@ class ToolDispatcher:
 
         if verdict_confidence < tool.min_confidence:
             call.status = "rejected"
-            call.result = {"reason": f"confidence {verdict_confidence:.2f} below "
-                                     f"min {tool.min_confidence:.2f}"}
+            call.result = {
+                "reason": f"confidence {verdict_confidence:.2f} below "
+                f"min {tool.min_confidence:.2f}"
+            }
             return call
 
         if tool.requires_hitl or call.requires_hitl:

@@ -30,4 +30,5 @@ def anomaly_frame(rng):
 def make_frame(rng):
     def _make(camera_id="cam-00", frame_id=0, with_anomaly=False):
         return _frame(camera_id, frame_id, with_anomaly, rng)
+
     return _make

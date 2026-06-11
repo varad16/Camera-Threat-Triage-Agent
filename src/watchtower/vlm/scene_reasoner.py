@@ -27,8 +27,14 @@ logger = logging.getLogger(__name__)
 Backend = Literal["openai", "gemini", "anthropic", "stub"]
 
 LABELS = [
-    "normal", "loitering", "package_theft", "forced_entry_risk",
-    "trespasser", "weapon_visible", "vandalism", "unknown",
+    "normal",
+    "loitering",
+    "package_theft",
+    "forced_entry_risk",
+    "trespasser",
+    "weapon_visible",
+    "vandalism",
+    "unknown",
 ]
 
 SEVERITY_BY_LABEL = {
@@ -121,41 +127,41 @@ class SceneReasoner:
     # ----------------------------------------------------------------- stub
     def _reason_stub(self, detections: list[Detection]) -> SceneVerdict:
         if not detections:
-            return SceneVerdict(label="normal", severity="low",
-                                confidence=0.95, reason="no detections")
+            return SceneVerdict(
+                label="normal", severity="low", confidence=0.95, reason="no detections"
+            )
         labels = {d.label for d in detections}
         max_susp = max(d.suspicion_score for d in detections)
         if "weapon" in labels:
-            return SceneVerdict("weapon_visible", "critical", 0.92,
-                                "weapon-like object detected")
+            return SceneVerdict("weapon_visible", "critical", 0.92, "weapon-like object detected")
         if "broken window" in labels:
-            return SceneVerdict("forced_entry_risk", "high", 0.86,
-                                "broken window in frame")
+            return SceneVerdict("forced_entry_risk", "high", 0.86, "broken window in frame")
         if "ladder against wall" in labels and "person" in labels:
-            return SceneVerdict("forced_entry_risk", "high", 0.78,
-                                "person near ladder against wall")
+            return SceneVerdict(
+                "forced_entry_risk", "high", 0.78, "person near ladder against wall"
+            )
         if "package on ground" in labels:
-            return SceneVerdict("package_theft", "high", 0.72,
-                                "unattended package + person")
+            return SceneVerdict("package_theft", "high", 0.72, "unattended package + person")
         if max_susp > 0.5 and "person" in labels:
-            return SceneVerdict("loitering", "medium", 0.65,
-                                "person in restricted zone")
-        return SceneVerdict("normal", "low", 0.9,
-                            f"detections present but below threat threshold ({max_susp:.2f})")
+            return SceneVerdict("loitering", "medium", 0.65, "person in restricted zone")
+        return SceneVerdict(
+            "normal", "low", 0.9, f"detections present but below threat threshold ({max_susp:.2f})"
+        )
 
     # ----------------------------------------------------------------- LLM
     def _reason_openai(self, image: np.ndarray, prompt: str) -> str:
         b64 = _png_b64(image)
         resp = self._client.chat.completions.create(
             model=self.model,
-            messages=[{
-                "role": "user",
-                "content": [
-                    {"type": "text", "text": prompt},
-                    {"type": "image_url", "image_url": {
-                        "url": f"data:image/png;base64,{b64}"}},
-                ],
-            }],
+            messages=[
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": prompt},
+                        {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{b64}"}},
+                    ],
+                }
+            ],
             max_tokens=200,
             temperature=0.0,
         )
@@ -163,12 +169,15 @@ class SceneReasoner:
 
     def _reason_gemini(self, image: np.ndarray, prompt: str) -> str:
         import google.generativeai as genai
+
         model = genai.GenerativeModel(self.model)
         b64 = _png_b64(image)
-        resp = model.generate_content([
-            prompt,
-            {"mime_type": "image/png", "data": base64.b64decode(b64)},
-        ])
+        resp = model.generate_content(
+            [
+                prompt,
+                {"mime_type": "image/png", "data": base64.b64decode(b64)},
+            ]
+        )
         return resp.text or ""
 
     def _reason_anthropic(self, image: np.ndarray, prompt: str) -> str:
@@ -176,14 +185,18 @@ class SceneReasoner:
         msg = self._client.messages.create(
             model=self.model,
             max_tokens=200,
-            messages=[{
-                "role": "user",
-                "content": [
-                    {"type": "image", "source": {
-                        "type": "base64", "media_type": "image/png", "data": b64}},
-                    {"type": "text", "text": prompt},
-                ],
-            }],
+            messages=[
+                {
+                    "role": "user",
+                    "content": [
+                        {
+                            "type": "image",
+                            "source": {"type": "base64", "media_type": "image/png", "data": b64},
+                        },
+                        {"type": "text", "text": prompt},
+                    ],
+                }
+            ],
         )
         return msg.content[0].text if msg.content else ""
 

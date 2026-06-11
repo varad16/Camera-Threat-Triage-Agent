@@ -23,12 +23,13 @@ async def test_synthetic_source_yields_frames():
 @pytest.mark.asyncio
 async def test_stream_manager_runs_multiple_sources():
     sources = [
-        SyntheticSource(camera_id=f"cam-{i:02d}", fps=50.0, n_frames=3, seed=i)
-        for i in range(3)
+        SyntheticSource(camera_id=f"cam-{i:02d}", fps=50.0, n_frames=3, seed=i) for i in range(3)
     ]
     seen = []
+
     async def handler(frame):
         seen.append(frame.camera_id)
+
     mgr = StreamManager(sources, handler, max_concurrent=4)
     await asyncio.wait_for(mgr.run(), timeout=5.0)
     assert mgr.processed_frames >= 9
@@ -41,16 +42,16 @@ async def test_end_to_end_pipeline_runs():
     reasoner = SceneReasoner(backend="stub")
     tracker = ReIDTracker(DinoEmbedder(backend="hash"))
     dispatcher = ToolDispatcher(approver=AutoApprover(approve=True))
-    sup = Supervisor(detector, reasoner, tracker, dispatcher,
-                     config=SupervisorConfig(suspicion_threshold=0.3))
+    sup = Supervisor(
+        detector, reasoner, tracker, dispatcher, config=SupervisorConfig(suspicion_threshold=0.3)
+    )
 
     sources = [
-        SyntheticSource(camera_id="cam-00", fps=50.0, n_frames=4,
-                        anomaly_at_frame=2, seed=0),
-        SyntheticSource(camera_id="cam-01", fps=50.0, n_frames=4,
-                        anomaly_at_frame=None, seed=1),
+        SyntheticSource(camera_id="cam-00", fps=50.0, n_frames=4, anomaly_at_frame=2, seed=0),
+        SyntheticSource(camera_id="cam-01", fps=50.0, n_frames=4, anomaly_at_frame=None, seed=1),
     ]
     results = []
+
     async def handler(frame):
         results.append(sup.step(frame))
 

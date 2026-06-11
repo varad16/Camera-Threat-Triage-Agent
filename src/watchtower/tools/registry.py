@@ -71,29 +71,35 @@ class LockDoor(Tool):
     def execute(self, args: BaseModel) -> dict:
         a: LockDoorArgs = args  # type: ignore[assignment]
         logger.info("lock_door zone=%s duration=%ds", a.zone, a.duration_seconds)
-        return {"locked_zone": a.zone, "engaged_at": time.time(),
-                "auto_release_at": time.time() + a.duration_seconds}
+        return {
+            "locked_zone": a.zone,
+            "engaged_at": time.time(),
+            "auto_release_at": time.time() + a.duration_seconds,
+        }
 
 
 # --------------------------------------------------------------- dispatch_security
 class DispatchSecurityArgs(BaseModel):
     location: str
-    priority: str = "medium"   # low|medium|high|critical
+    priority: str = "medium"  # low|medium|high|critical
     note: str | None = None
 
 
 class DispatchSecurity(Tool):
     name = "dispatch_security"
     description = "Dispatch a security officer to a location."
-    requires_hitl = True   # human must approve real-world dispatch
+    requires_hitl = True  # human must approve real-world dispatch
     min_confidence = 0.7
     ArgsModel = DispatchSecurityArgs
 
     def execute(self, args: BaseModel) -> dict:
         a: DispatchSecurityArgs = args  # type: ignore[assignment]
         logger.info("dispatch_security loc=%s pri=%s", a.location, a.priority)
-        return {"dispatched_to": a.location, "priority": a.priority,
-                "ticket_id": f"SEC-{int(time.time()) % 100000:05d}"}
+        return {
+            "dispatched_to": a.location,
+            "priority": a.priority,
+            "ticket_id": f"SEC-{int(time.time()) % 100000:05d}",
+        }
 
 
 # --------------------------------------------------------------- pull_clip
@@ -112,10 +118,12 @@ class PullClip(Tool):
 
     def execute(self, args: BaseModel) -> dict:
         a: PullClipArgs = args  # type: ignore[assignment]
-        return {"camera_id": a.camera_id,
-                "clip_url": f"s3://clips/{a.camera_id}/{int(time.time())}.mp4",
-                "start_offset": a.start_offset_seconds,
-                "end_offset": a.end_offset_seconds}
+        return {
+            "camera_id": a.camera_id,
+            "clip_url": f"s3://clips/{a.camera_id}/{int(time.time())}.mp4",
+            "start_offset": a.start_offset_seconds,
+            "end_offset": a.end_offset_seconds,
+        }
 
 
 # --------------------------------------------------------------- notify_owner
@@ -147,31 +155,53 @@ def propose_actions(verdict: SceneVerdict, camera_id: str) -> list[ToolCall]:
     proposals: list[ToolCall] = []
 
     if verdict.label == "weapon_visible":
-        proposals.append(ToolCall("lock_door", {"zone": camera_id, "duration_seconds": 600},
-                                  status="proposed"))
-        proposals.append(ToolCall("dispatch_security",
-                                  {"location": camera_id, "priority": "critical",
-                                   "note": verdict.reason},
-                                  status="proposed", requires_hitl=True))
+        proposals.append(
+            ToolCall("lock_door", {"zone": camera_id, "duration_seconds": 600}, status="proposed")
+        )
+        proposals.append(
+            ToolCall(
+                "dispatch_security",
+                {"location": camera_id, "priority": "critical", "note": verdict.reason},
+                status="proposed",
+                requires_hitl=True,
+            )
+        )
         proposals.append(ToolCall("pull_clip", {"camera_id": camera_id}, status="proposed"))
-        proposals.append(ToolCall("notify_owner",
-                                  {"channel": "sms", "message": f"Critical: {verdict.reason}"},
-                                  status="proposed"))
+        proposals.append(
+            ToolCall(
+                "notify_owner",
+                {"channel": "sms", "message": f"Critical: {verdict.reason}"},
+                status="proposed",
+            )
+        )
     elif verdict.label in ("forced_entry_risk", "trespasser"):
-        proposals.append(ToolCall("lock_door", {"zone": camera_id, "duration_seconds": 300},
-                                  status="proposed"))
-        proposals.append(ToolCall("dispatch_security",
-                                  {"location": camera_id, "priority": "high"},
-                                  status="proposed", requires_hitl=True))
+        proposals.append(
+            ToolCall("lock_door", {"zone": camera_id, "duration_seconds": 300}, status="proposed")
+        )
+        proposals.append(
+            ToolCall(
+                "dispatch_security",
+                {"location": camera_id, "priority": "high"},
+                status="proposed",
+                requires_hitl=True,
+            )
+        )
         proposals.append(ToolCall("pull_clip", {"camera_id": camera_id}, status="proposed"))
     elif verdict.label == "package_theft":
         proposals.append(ToolCall("pull_clip", {"camera_id": camera_id}, status="proposed"))
-        proposals.append(ToolCall("notify_owner",
-                                  {"channel": "push", "message": "Possible package theft."},
-                                  status="proposed"))
+        proposals.append(
+            ToolCall(
+                "notify_owner",
+                {"channel": "push", "message": "Possible package theft."},
+                status="proposed",
+            )
+        )
     elif verdict.label in ("loitering", "vandalism"):
-        proposals.append(ToolCall("notify_owner",
-                                  {"channel": "slack",
-                                   "message": f"{verdict.label} on {camera_id}"},
-                                  status="proposed"))
+        proposals.append(
+            ToolCall(
+                "notify_owner",
+                {"channel": "slack", "message": f"{verdict.label} on {camera_id}"},
+                status="proposed",
+            )
+        )
     return proposals

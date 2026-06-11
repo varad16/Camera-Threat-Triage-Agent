@@ -9,8 +9,14 @@ from typing import Literal
 import numpy as np
 
 ThreatLabel = Literal[
-    "normal", "loitering", "package_theft", "forced_entry_risk",
-    "trespasser", "weapon_visible", "vandalism", "unknown",
+    "normal",
+    "loitering",
+    "package_theft",
+    "forced_entry_risk",
+    "trespasser",
+    "weapon_visible",
+    "vandalism",
+    "unknown",
 ]
 
 Severity = Literal["low", "medium", "high", "critical"]
@@ -45,7 +51,7 @@ class Detection:
     frame_id: int
     timestamp: float = field(default_factory=time.time)
     suspicion_score: float = 0.0  # set by detector policy
-    track_id: str | None = None   # set by re-ID
+    track_id: str | None = None  # set by re-ID
 
 
 @dataclass
