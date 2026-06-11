@@ -1,0 +1,22 @@
+# Camera stream config (synthetic for demo; replace with rtsp_url for prod).
+streams:
+  - id: cam-00
+    fps: 5
+    n_frames: 20
+    anomaly_at_frame: 10
+    seed: 0
+  - id: cam-01
+    fps: 5
+    n_frames: 20
+    anomaly_at_frame: null
+    seed: 1
+  - id: cam-02
+    fps: 5
+    n_frames: 20
+    anomaly_at_frame: 5
+    seed: 2
+  - id: cam-03
+    fps: 5
+    n_frames: 20
+    anomaly_at_frame: null
+    seed: 3

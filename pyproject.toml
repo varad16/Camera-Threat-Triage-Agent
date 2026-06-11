@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "watchtower"
+version = "0.1.0"
+description = "Multi-camera threat triage agent: YOLO-World + DINOv2 re-ID + LangGraph supervisor + MCP-style tools"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Varad Tawde" }]
+keywords = ["multi-camera", "agentic-ai", "langgraph", "yolo-world", "dinov2", "vlm", "security"]
+classifiers = [
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "License :: OSI Approved :: MIT License",
+]
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "pydantic>=2.6",
+    "pyyaml>=6.0",
+    "click>=8.1",
+    "rich>=13.7",
+    "requests>=2.31",
+    "anyio>=4.3",
+    "sqlalchemy>=2.0",
+]
+
+[project.optional-dependencies]
+torch = ["torch>=2.2", "torchvision>=0.17", "transformers>=4.40", "ultralytics>=8.2"]
+langgraph = ["langgraph>=0.2", "langchain-core>=0.3"]
+postgres = ["psycopg[binary]>=3.1"]
+llm = ["openai>=1.30", "google-generativeai>=0.5", "anthropic>=0.30"]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=4.1",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.4",
+    "black>=24.3",
+]
+
+[project.scripts]
+watchtower = "watchtower.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B"]
+ignore = ["E501"]
+
+[tool.black]
+line-length = 100
+target-version = ["py310"]

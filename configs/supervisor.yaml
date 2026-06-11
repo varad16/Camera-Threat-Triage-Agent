@@ -1,0 +1,28 @@
+supervisor:
+  suspicion_threshold: 0.4
+  action_confidence_threshold: 0.6
+  enable_reid: true
+  enable_tools: true
+
+detector:
+  backend: stub             # stub | ultralytics
+  conf_threshold: 0.25
+  iou_threshold: 0.45
+  max_detections: 50
+
+reasoner:
+  backend: stub             # stub | openai | gemini | anthropic
+  model: null               # null = backend default
+
+reid:
+  backend: hash             # hash | torch
+  cosine_threshold: 0.55
+  max_age_seconds: 30
+  ema_alpha: 0.2
+
+tools:
+  hitl_timeout_seconds: 60
+  auto_approve: false       # set true for demos only
+
+audit:
+  db_url: "sqlite:///watchtower_audit.db"
